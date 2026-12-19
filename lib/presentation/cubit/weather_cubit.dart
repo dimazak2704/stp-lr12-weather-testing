@@ -27,7 +27,8 @@ class WeatherState extends Equatable {
   DayWeather get day => days[selectedDay];
 
   /// Назви днів для перемикача.
-  List<String> get dayNames => days.map((d) => d.day).toList();
+  List<String> get dayNames =>
+      days.map((d) => d.day).toList();
 
   /// Переводить температуру з Цельсіїв у поточні одиниці.
   int displayTemp(int celsius) => unit.fromCelsius(celsius);
@@ -47,7 +48,12 @@ class WeatherState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, days, selectedDay, unit];
+  List<Object?> get props => [
+    status,
+    days,
+    selectedDay,
+    unit,
+  ];
 }
 
 /// Стан екрана прогнозу. Дані бере лише через use case.
@@ -88,7 +94,8 @@ class WeatherCubit extends Cubit<WeatherState> {
   void selectDay(int index) {
     final bool outOfRange =
         index < 0 || index >= state.days.length;
-    if (state.status != ForecastStatus.ready || outOfRange) {
+    if (state.status != ForecastStatus.ready ||
+        outOfRange) {
       return;
     }
     emit(state.copyWith(selectedDay: index));
