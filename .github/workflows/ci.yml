@@ -1,4 +1,4 @@
-# Unit-тести на кожен push, e2e-тест Maestro — на pull request.
+# Unit-тести на кожен push, e2e Maestro — на pull request.
 name: CI
 
 on:
@@ -53,7 +53,7 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      # Без KVM емулятор x86_64 на Linux-раннері дуже повільний.
+      # Без KVM емулятор x86_64 на раннері дуже повільний.
       - name: Увімкнення KVM
         run: sudo chmod 666 /dev/kvm
 
@@ -66,12 +66,12 @@ jobs:
           disable-animations: true
           script: |
             adb install -r app-debug.apk
-            maestro test .maestro --format junit --output e2e.xml
+            maestro test .maestro --format junit
 
       - name: Звіт Maestro
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: maestro-report
-          path: e2e.xml
+          path: report.xml
           if-no-files-found: ignore
