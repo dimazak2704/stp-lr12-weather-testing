@@ -39,7 +39,9 @@ abstract final class CityName {
   static String normalize(String raw) {
     final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (name.isEmpty) {
-      throw const InvalidCityNameException(CityNameError.empty);
+      throw const InvalidCityNameException(
+        CityNameError.empty,
+      );
     }
     if (name.length < minLength) {
       throw const InvalidCityNameException(
@@ -47,7 +49,9 @@ abstract final class CityName {
       );
     }
     if (name.length > maxLength) {
-      throw const InvalidCityNameException(CityNameError.tooLong);
+      throw const InvalidCityNameException(
+        CityNameError.tooLong,
+      );
     }
     if (!_allowed.hasMatch(name)) {
       throw const InvalidCityNameException(

@@ -39,17 +39,22 @@ class HomeScreen extends StatelessWidget {
       ),
       floatingActionButton: const UnitFab(),
       // Стежимо лише за статусом завантаження.
-      body: BlocSelector<WeatherCubit, WeatherState,
-          ForecastStatus>(
-        selector: (state) => state.status,
-        builder: (_, status) => switch (status) {
-          ForecastStatus.loading => const Center(
-            child: CircularProgressIndicator(),
+      body:
+          BlocSelector<
+            WeatherCubit,
+            WeatherState,
+            ForecastStatus
+          >(
+            selector: (state) => state.status,
+            builder: (_, status) => switch (status) {
+              ForecastStatus.loading => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              ForecastStatus.failed => const _LoadError(),
+              ForecastStatus.ready =>
+                const _ForecastContent(),
+            },
           ),
-          ForecastStatus.failed => const _LoadError(),
-          ForecastStatus.ready => const _ForecastContent(),
-        },
-      ),
     );
   }
 }

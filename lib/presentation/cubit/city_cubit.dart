@@ -40,7 +40,9 @@ class CityCubit extends Cubit<CityState> {
       emit(CityState(city: saved));
       return true;
     } on InvalidCityNameException catch (e) {
-      emit(CityState(city: state.city, error: e.error.message));
+      emit(
+        CityState(city: state.city, error: e.error.message),
+      );
     } on Exception {
       emit(CityState(city: state.city, error: saveFailed));
     }

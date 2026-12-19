@@ -30,8 +30,9 @@ class _CitySearchFieldState extends State<CitySearchField> {
   /// назву прийнято, щоб після помилки її можна було
   /// виправити.
   Future<void> _submit(String value) async {
-    final accepted =
-        await context.read<CityCubit>().submit(value);
+    final accepted = await context.read<CityCubit>().submit(
+      value,
+    );
     if (accepted && mounted) {
       _controller.clear();
     }
