@@ -1,23 +1,23 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../state/weather_notifier.dart';
+import '../cubit/weather_cubit.dart';
 
-/// Кнопка перемикання одиниць. Consumer перебудовує лише її
-/// підпис, а незмінна іконка передається через child.
+/// Кнопка перемикання одиниць. Перебудовується лише тоді,
+/// коли змінюються одиниці.
 class UnitFab extends StatelessWidget {
   const UnitFab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<WeatherNotifier>(
-      child: const Icon(Icons.swap_horiz),
-      builder: (context, weather, icon) {
+    return BlocSelector<WeatherCubit, WeatherState, String>(
+      selector: (state) => state.unit.label,
+      builder: (context, unit) {
         return FloatingActionButton.extended(
           onPressed: () =>
-              context.read<WeatherNotifier>().toggleUnit(),
-          icon: icon,
-          label: Text(weather.unit),
+              context.read<WeatherCubit>().toggleUnit(),
+          icon: const Icon(Icons.swap_horiz),
+          label: Text(unit),
         );
       },
     );

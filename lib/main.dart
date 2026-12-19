@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'application/use_cases/change_city_use_case.dart';
 import 'application/use_cases/get_current_city_use_case.dart';
@@ -11,9 +11,9 @@ import 'infrastructure/config/app_settings.dart';
 import 'infrastructure/repositories/in_memory_city_repository.dart';
 import 'infrastructure/repositories/in_memory_weather_repository.dart';
 import 'infrastructure/repositories/json_weather_repository.dart';
+import 'presentation/cubit/city_cubit.dart';
+import 'presentation/cubit/weather_cubit.dart';
 import 'presentation/screens/home_screen.dart';
-import 'presentation/state/city_notifier.dart';
-import 'presentation/state/weather_notifier.dart';
 
 /// Точка входу: тут збираються всі шари застосунку.
 Future<void> main() async {
@@ -47,18 +47,17 @@ Future<void> main() async {
 
   // Presentation: стан працює лише з use cases.
   runApp(
-    MultiProvider(
+    MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => WeatherNotifier(
+        BlocProvider(
+          create: (_) => WeatherCubit(
             getWeekForecast,
             unit: settings.defaultUnit,
           )..load(),
         ),
-        ChangeNotifierProvider(
+        BlocProvider(
           create: (_) =>
-              CityNotifier(getCurrentCity, changeCity)
-                ..load(),
+              CityCubit(getCurrentCity, changeCity)..load(),
         ),
       ],
       child: const WeatherApp(),

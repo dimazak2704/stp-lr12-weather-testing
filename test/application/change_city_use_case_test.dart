@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:weather_app/application/use_cases/change_city_use_case.dart';
 import 'package:weather_app/application/use_cases/get_current_city_use_case.dart';
+import 'package:weather_app/domain/entities/city_name.dart';
 import 'package:weather_app/domain/repositories/city_repository.dart';
 
 class FakeCityRepository implements CityRepository {
@@ -28,14 +29,19 @@ void main() {
     expect(repository.city, 'Львів');
   });
 
-  test('порожню назву не зберігає', () async {
+  test('неправильну назву не зберігає', () async {
     final repository = FakeCityRepository();
 
-    final saved = await ChangeCityUseCase(repository)(
-      '   ',
+    await expectLater(
+      ChangeCityUseCase(repository)('   '),
+      throwsA(
+        isA<InvalidCityNameException>().having(
+          (e) => e.error,
+          'error',
+          CityNameError.empty,
+        ),
+      ),
     );
-
-    expect(saved, isNull);
     expect(repository.city, 'Вінниця');
   });
 

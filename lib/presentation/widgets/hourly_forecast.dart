@@ -1,19 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../cubit/weather_cubit.dart';
 import '../mappers/condition_icons.dart';
-import '../state/weather_notifier.dart';
 
-/// Заголовок прогнозу. Selector бере лише назву дня, тому
+/// Заголовок прогнозу. Бере лише назву дня, тому
 /// перемикання °C/°F заголовок не перебудовує.
 class ForecastTitle extends StatelessWidget {
   const ForecastTitle({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Selector<WeatherNotifier, String>(
-      selector: (_, weather) => weather.day.day,
-      builder: (context, dayName, _) {
+    return BlocSelector<WeatherCubit, WeatherState, String>(
+      selector: (state) => state.day.day,
+      builder: (context, dayName) {
         return Text(
           'Прогноз на день · $dayName',
           style: Theme.of(context).textTheme.titleLarge,
@@ -24,13 +24,13 @@ class ForecastTitle extends StatelessWidget {
 }
 
 /// Горизонтальний список погодинного прогнозу. Друга точка,
-/// де показано той самий стан WeatherNotifier.
+/// де показано той самий стан WeatherCubit.
 class HourlyForecast extends StatelessWidget {
   const HourlyForecast({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final weather = context.watch<WeatherNotifier>();
+    final weather = context.watch<WeatherCubit>().state;
     final hours = weather.day.hourly;
 
     return SizedBox(

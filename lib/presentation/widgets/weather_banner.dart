@@ -1,21 +1,23 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../cubit/city_cubit.dart';
+import '../cubit/weather_cubit.dart';
 import '../mappers/condition_icons.dart';
-import '../state/city_notifier.dart';
-import '../state/weather_notifier.dart';
 
 /// Великий банер з градієнтом: місто, день, температура
 /// (у поточних одиницях), іконка. Перша точка, де
-/// показано стан WeatherNotifier.
+/// показано стан WeatherCubit.
 class WeatherBanner extends StatelessWidget {
   const WeatherBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
     // Підписка: банер перебудується при зміні стану.
-    final weather = context.watch<WeatherNotifier>();
-    final city = context.watch<CityNotifier>().city;
+    final weather = context.watch<WeatherCubit>().state;
+    final city = context.select(
+      (CityCubit cubit) => cubit.state.city,
+    );
     final day = weather.day;
     final textTheme = Theme.of(context).textTheme;
 
@@ -68,7 +70,7 @@ class WeatherBanner extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   '${weather.displayTemp(day.tempC)}'
-                  '${weather.unit}',
+                  '${weather.unit.label}',
                   style: textTheme.displayLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

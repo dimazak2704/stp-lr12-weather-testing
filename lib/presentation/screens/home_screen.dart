@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../state/city_notifier.dart';
-import '../state/weather_notifier.dart';
+import '../cubit/city_cubit.dart';
+import '../cubit/weather_cubit.dart';
 import '../widgets/city_search_field.dart';
 import '../widgets/day_selector.dart';
 import '../widgets/hourly_forecast.dart';
@@ -11,9 +11,9 @@ import '../widgets/unit_fab.dart';
 import '../widgets/weather_banner.dart';
 
 /// Головний екран погодного застосунку (варіант 6).
-/// Став StatelessWidget: стан зберігається в ChangeNotifier,
-/// а кожен дочірній віджет сам підписується на те, що йому
-/// потрібно. Даних через конструктори вниз не передаємо.
+/// Стан зберігається в Cubit, а кожен дочірній віджет сам
+/// підписується на те, що йому потрібно. Даних через
+/// конструктори вниз не передаємо.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -21,28 +21,28 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // Consumer перебудовує лише заголовок, а не екран.
-        title: Consumer<CityNotifier>(
-          builder: (_, cityState, _) =>
-              Text('Погода · ${cityState.city}'),
+        // Перебудовується лише заголовок, а не екран.
+        title: BlocSelector<CityCubit, CityState, String>(
+          selector: (state) => state.city,
+          builder: (_, city) => Text('Погода · $city'),
         ),
         actions: [
           // Друга точка перемикання одиниць — кнопка в
           // AppBar.
           IconButton(
-            onPressed: () => context
-                .read<WeatherNotifier>()
-                .toggleUnit(),
+            onPressed: () =>
+                context.read<WeatherCubit>().toggleUnit(),
             icon: const Icon(Icons.thermostat),
             tooltip: 'Перемкнути °C / °F',
           ),
         ],
       ),
       floatingActionButton: const UnitFab(),
-      // Selector стежить лише за статусом завантаження.
-      body: Selector<WeatherNotifier, ForecastStatus>(
-        selector: (_, weather) => weather.status,
-        builder: (_, status, _) => switch (status) {
+      // Стежимо лише за статусом завантаження.
+      body: BlocSelector<WeatherCubit, WeatherState,
+          ForecastStatus>(
+        selector: (state) => state.status,
+        builder: (_, status) => switch (status) {
           ForecastStatus.loading => const Center(
             child: CircularProgressIndicator(),
           ),
@@ -96,7 +96,7 @@ class _LoadError extends StatelessWidget {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: () =>
-                context.read<WeatherNotifier>().load(),
+                context.read<WeatherCubit>().load(),
             child: const Text('Спробувати ще раз'),
           ),
         ],

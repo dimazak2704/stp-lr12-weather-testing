@@ -1,24 +1,22 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../state/weather_notifier.dart';
+import '../cubit/weather_cubit.dart';
 
 /// Горизонтальний ряд чипів вибору дня (Пн..Нд).
-/// Selector стежить лише за selectedDay, тому перемикання
-/// °C/°F чипи не перебудовує.
+/// buildWhen пропускає перемикання °C/°F, тому чипи
+/// перебудовуються лише при зміні дня або прогнозу.
 class DaySelector extends StatelessWidget {
   const DaySelector({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final dayNames = context
-        .select<WeatherNotifier, List<String>>(
-          (weather) => weather.dayNames,
-        );
-
-    return Selector<WeatherNotifier, int>(
-      selector: (_, weather) => weather.selectedDay,
-      builder: (context, selectedDay, _) {
+    return BlocBuilder<WeatherCubit, WeatherState>(
+      buildWhen: (before, after) =>
+          before.selectedDay != after.selectedDay ||
+          before.days != after.days,
+      builder: (context, state) {
+        final dayNames = state.dayNames;
         return SizedBox(
           height: 44,
           child: ListView.builder(
@@ -29,9 +27,9 @@ class DaySelector extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   label: Text(dayNames[index]),
-                  selected: index == selectedDay,
+                  selected: index == state.selectedDay,
                   onSelected: (_) => context
-                      .read<WeatherNotifier>()
+                      .read<WeatherCubit>()
                       .selectDay(index),
                 ),
               );

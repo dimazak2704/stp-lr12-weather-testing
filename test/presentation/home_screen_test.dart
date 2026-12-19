@@ -1,17 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:weather_app/application/use_cases/change_city_use_case.dart';
 import 'package:weather_app/application/use_cases/get_current_city_use_case.dart';
 import 'package:weather_app/application/use_cases/get_week_forecast_use_case.dart';
+import 'package:weather_app/domain/entities/city_name.dart';
 import 'package:weather_app/domain/entities/day_weather.dart';
 import 'package:weather_app/domain/repositories/weather_repository.dart';
 import 'package:weather_app/infrastructure/repositories/in_memory_city_repository.dart';
 import 'package:weather_app/infrastructure/repositories/in_memory_weather_repository.dart';
 import 'package:weather_app/main.dart';
-import 'package:weather_app/presentation/state/city_notifier.dart';
-import 'package:weather_app/presentation/state/weather_notifier.dart';
+import 'package:weather_app/presentation/cubit/city_cubit.dart';
+import 'package:weather_app/presentation/cubit/weather_cubit.dart';
 
 class BrokenWeatherRepository implements WeatherRepository {
   @override
@@ -23,15 +24,15 @@ class BrokenWeatherRepository implements WeatherRepository {
 /// Застосунок, зібраний так само, як у main().
 Widget buildApp(WeatherRepository repository) {
   final city = InMemoryCityRepository('Вінниця');
-  return MultiProvider(
+  return MultiBlocProvider(
     providers: [
-      ChangeNotifierProvider(
-        create: (_) => WeatherNotifier(
+      BlocProvider(
+        create: (_) => WeatherCubit(
           GetWeekForecastUseCase(repository),
         )..load(),
       ),
-      ChangeNotifierProvider(
-        create: (_) => CityNotifier(
+      BlocProvider(
+        create: (_) => CityCubit(
           GetCurrentCityUseCase(city),
           ChangeCityUseCase(city),
         )..load(),
@@ -105,6 +106,29 @@ void main() {
 
     expect(find.text('Львів'), findsOneWidget);
     expect(find.text('Погода · Львів'), findsOneWidget);
+  });
+
+  testWidgets('Неправильну назву не прийнято, текст лишився', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      buildApp(InMemoryWeatherRepository()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Київ 2');
+    await tester.testTextInput.receiveAction(
+      TextInputAction.search,
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(CityNameError.invalidCharacters.message),
+      findsOneWidget,
+    );
+    expect(find.text('Погода · Вінниця'), findsOneWidget);
+    // Поле не очищено: назву можна виправити.
+    expect(find.text('Київ 2'), findsOneWidget);
   });
 
   testWidgets('Помилка сховища показує повідомлення', (

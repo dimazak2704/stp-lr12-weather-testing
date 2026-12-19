@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../state/weather_notifier.dart';
+import '../cubit/weather_cubit.dart';
 
 /// Рядок із 4 показників (вологість, вітер, тиск,
 /// відчувається як) по Expanded.
@@ -10,7 +10,7 @@ class MetricsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final weather = context.watch<WeatherNotifier>();
+    final weather = context.watch<WeatherCubit>().state;
     final day = weather.day;
     final metrics = <_Metric>[
       _Metric(
@@ -27,7 +27,7 @@ class MetricsRow extends StatelessWidget {
       _Metric(
         Icons.thermostat,
         '${weather.displayTemp(day.feelsLikeC)}'
-            '${weather.unit}',
+            '${weather.unit.label}',
         'Відчувається',
       ),
     ];
