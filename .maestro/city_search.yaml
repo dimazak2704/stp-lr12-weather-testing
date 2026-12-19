@@ -1,0 +1,42 @@
+# Сценарій «Зміна міста» з test_cases/city_search.feature
+appId: ua.vtfk.zakushniak.weather_app
+name: Зміна міста
+tags:
+  - e2e
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Погода · Вінниця"
+
+# @negative: цифра в назві — помилка, місто не змінилось
+- tapOn:
+    id: "city_input"
+- inputText: "Київ1"
+- pressKey: Enter
+- assertVisible: "Назва може містити лише літери, пробіл, дефіс і апостроф"
+- assertVisible: "Погода · Вінниця"
+
+# @positive: виправляємо ввід — помилка зникає, місто змінено
+- assertVisible: "Київ1"   # текст лишився в полі, його можна виправити
+- tapOn:
+    id: "city_input"
+- eraseText: 10
+- inputText: "Київ"
+- pressKey: Enter
+- assertVisible: "Погода · Київ"
+- assertNotVisible: "Назва може містити лише літери, пробіл, дефіс і апостроф"
+
+# @boundary: рівно 40 символів прийнято, поле очищається
+- tapOn:
+    id: "city_input"
+- inputText: "Старий Кам'янець-Подільський-Прибережний"
+- pressKey: Enter
+- assertVisible: "Погода · Старий Кам'янець-Подільський-Прибережний"
+
+# @boundary: 41 символ відхилено, місто лишилось попереднім
+- tapOn:
+    id: "city_input"
+- inputText: "Старий Кам'янець-Подільський-Прибережнийа"
+- pressKey: Enter
+- assertVisible: "Назва міста не може бути довшою за 40 символів"
+- assertVisible: "Погода · Старий Кам'янець-Подільський-Прибережний"

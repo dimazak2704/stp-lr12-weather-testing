@@ -1,0 +1,30 @@
+# Сценарій «Перегляд прогнозу» з test_cases/forecast.feature
+appId: ua.vtfk.zakushniak.weather_app
+name: Перегляд прогнозу
+tags:
+  - e2e
+---
+- launchApp:
+    clearState: true
+- assertVisible: "18°C"
+- assertVisible: "Пн · Мінлива хмарність"
+
+# Вибір дня оновлює банер і заголовок погодинного прогнозу
+- tapOn: "Ср"
+- assertVisible: "15°C"
+- assertVisible: "Ср · Дощ"
+- assertVisible: "Прогноз на день · Ср"
+
+# Перемикання °C → °F кнопкою FAB зберігає вибраний день
+- tapOn: "°C"
+- assertVisible: "59°F"
+- assertVisible: "Ср · Дощ"
+
+# Зміна міста не скидає день і одиниці (@added)
+- tapOn:
+    id: "city_input"
+- inputText: "Львів"
+- pressKey: Enter
+- assertVisible: "Погода · Львів"
+- assertVisible: "59°F"
+- assertVisible: "Прогноз на день · Ср"
