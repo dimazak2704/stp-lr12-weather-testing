@@ -4,25 +4,27 @@ import 'package:mocktail/mocktail.dart';
 import 'package:weather_app/application/use_cases/change_city_use_case.dart';
 import 'package:weather_app/application/use_cases/get_current_city_use_case.dart';
 import 'package:weather_app/domain/entities/city_name.dart';
+import 'package:weather_app/domain/repositories/city_repository.dart';
 import 'package:weather_app/presentation/cubit/city_cubit.dart';
 
-class MockGetCurrentCityUseCase extends Mock
-    implements GetCurrentCityUseCase {}
+class MockGetCurrentCityUseCase extends Mock implements GetCurrentCityUseCase {}
 
-class MockChangeCityUseCase extends Mock
-    implements ChangeCityUseCase {}
+// Правка: ШІ мокав увесь ChangeCityUseCase, і правила назви
+// не перевірялись. Мокаємо лише сховище, use case справжній.
+class MockCityRepository extends Mock implements CityRepository {}
 
 void main() {
   late MockGetCurrentCityUseCase getCurrentCity;
-  late MockChangeCityUseCase changeCity;
+  late MockCityRepository repository;
 
   setUp(() {
     getCurrentCity = MockGetCurrentCityUseCase();
-    changeCity = MockChangeCityUseCase();
+    repository = MockCityRepository();
+    when(() => repository.saveCity(any())).thenAnswer((_) async {});
   });
 
   CityCubit buildCubit() =>
-      CityCubit(getCurrentCity, changeCity);
+      CityCubit(getCurrentCity, ChangeCityUseCase(repository));
 
   group('CityCubit', () {
     test('початковий стан має порожню назву без помилки', () {
@@ -36,16 +38,14 @@ void main() {
     blocTest<CityCubit, CityState>(
       'load завантажує поточне місто зі сховища',
       setUp: () {
-        when(
-          () => getCurrentCity(),
-        ).thenAnswer((_) async => 'Вінниця');
+        when(() => getCurrentCity()).thenAnswer((_) async => 'Вінниця');
       },
       build: buildCubit,
       act: (cubit) => cubit.load(),
       expect: () => const [CityState(city: 'Вінниця')],
       verify: (_) {
         verify(() => getCurrentCity()).called(1);
-        verifyNever(() => changeCity(any()));
+        verifyNever(() => repository.saveCity(any()));
       },
     );
 
@@ -58,11 +58,6 @@ void main() {
 
       blocTest<CityCubit, CityState>(
         'змінює місто, очищає помилку і повертає true',
-        setUp: () {
-          when(
-            () => changeCity('Львів'),
-          ).thenAnswer((_) async => 'Львів');
-        },
         build: buildCubit,
         seed: () => CityState(
           city: 'Вінниця',
@@ -74,17 +69,12 @@ void main() {
         expect: () => const [CityState(city: 'Львів')],
         verify: (_) {
           expect(accepted, isTrue);
-          verify(() => changeCity('Львів')).called(1);
+          verify(() => repository.saveCity('Львів')).called(1);
         },
       );
 
       blocTest<CityCubit, CityState>(
-        'емітить нормалізовану назву, яку повернув use case',
-        setUp: () {
-          when(
-            () => changeCity('  Кривий   Ріг  '),
-          ).thenAnswer((_) async => 'Кривий Ріг');
-        },
+        'зберігає й показує назву без зайвих пробілів',
         build: buildCubit,
         seed: () => const CityState(city: 'Вінниця'),
         act: (cubit) async {
@@ -93,9 +83,7 @@ void main() {
         expect: () => const [CityState(city: 'Кривий Ріг')],
         verify: (_) {
           expect(accepted, isTrue);
-          verify(
-            () => changeCity('  Кривий   Ріг  '),
-          ).called(1);
+          verify(() => repository.saveCity('Кривий Ріг')).called(1);
         },
       );
     });
@@ -104,10 +92,7 @@ void main() {
       final cases = <(CityNameError, String)>[
         (CityNameError.empty, '   '),
         (CityNameError.tooShort, 'А'),
-        (
-          CityNameError.tooLong,
-          'Старий Кам\'янець-Подільський-Прибережнийа',
-        ),
+        (CityNameError.tooLong, 'Старий Кам\'янець-Подільський-Прибережнийа'),
         (CityNameError.invalidCharacters, 'Київ1'),
       ];
 
@@ -119,21 +104,17 @@ void main() {
           'місто і повертає false',
           setUp: () {
             accepted = null;
-            when(
-              () => changeCity(input),
-            ).thenThrow(InvalidCityNameException(error));
           },
           build: buildCubit,
           seed: () => const CityState(city: 'Вінниця'),
           act: (cubit) async {
             accepted = await cubit.submit(input);
           },
-          expect: () => [
-            CityState(city: 'Вінниця', error: error.message),
-          ],
+          expect: () => [CityState(city: 'Вінниця', error: error.message)],
           verify: (_) {
             expect(accepted, isFalse);
-            verify(() => changeCity(input)).called(1);
+            // Неправильну назву не можна зберігати.
+            verifyNever(() => repository.saveCity(any()));
           },
         );
       }
@@ -149,9 +130,8 @@ void main() {
       blocTest<CityCubit, CityState>(
         'показує saveFailed, не змінює місто і повертає false',
         setUp: () {
-          when(
-            () => changeCity('Одеса'),
-          ).thenThrow(Exception('Помилка запису у сховище'));
+          when(() => repository.saveCity('Одеса'))
+              .thenThrow(Exception('Помилка запису у сховище'));
         },
         build: buildCubit,
         seed: () => const CityState(city: 'Вінниця'),
@@ -159,14 +139,11 @@ void main() {
           accepted = await cubit.submit('Одеса');
         },
         expect: () => const [
-          CityState(
-            city: 'Вінниця',
-            error: CityCubit.saveFailed,
-          ),
+          CityState(city: 'Вінниця', error: CityCubit.saveFailed),
         ],
         verify: (_) {
           expect(accepted, isFalse);
-          verify(() => changeCity('Одеса')).called(1);
+          verify(() => repository.saveCity('Одеса')).called(1);
         },
       );
     });

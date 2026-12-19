@@ -36,9 +36,7 @@ List<DayWeather> _buildWeekForecast() => const [
     humidity: 48,
     windMs: 3,
     pressureMm: 749,
-    hourly: [
-      HourForecast('09:00', WeatherCondition.sunny, 17),
-    ],
+    hourly: [HourForecast('09:00', WeatherCondition.sunny, 17)],
   ),
   DayWeather(
     day: 'Ср',
@@ -49,9 +47,7 @@ List<DayWeather> _buildWeekForecast() => const [
     humidity: 82,
     windMs: 6,
     pressureMm: 745,
-    hourly: [
-      HourForecast('09:00', WeatherCondition.drizzle, 12),
-    ],
+    hourly: [HourForecast('09:00', WeatherCondition.drizzle, 12)],
   ),
   DayWeather(
     day: 'Чт',
@@ -62,9 +58,7 @@ List<DayWeather> _buildWeekForecast() => const [
     humidity: 74,
     windMs: 5,
     pressureMm: 748,
-    hourly: [
-      HourForecast('09:00', WeatherCondition.cloudy, 10),
-    ],
+    hourly: [HourForecast('09:00', WeatherCondition.cloudy, 10)],
   ),
   DayWeather(
     day: 'Пт',
@@ -75,9 +69,7 @@ List<DayWeather> _buildWeekForecast() => const [
     humidity: 60,
     windMs: 4,
     pressureMm: 750,
-    hourly: [
-      HourForecast('09:00', WeatherCondition.sunny, 13),
-    ],
+    hourly: [HourForecast('09:00', WeatherCondition.sunny, 13)],
   ),
   DayWeather(
     day: 'Сб',
@@ -88,9 +80,7 @@ List<DayWeather> _buildWeekForecast() => const [
     humidity: 45,
     windMs: 2,
     pressureMm: 752,
-    hourly: [
-      HourForecast('09:00', WeatherCondition.sunny, 18),
-    ],
+    hourly: [HourForecast('09:00', WeatherCondition.sunny, 18)],
   ),
   DayWeather(
     day: 'Нд',
@@ -101,9 +91,7 @@ List<DayWeather> _buildWeekForecast() => const [
     humidity: 70,
     windMs: 3,
     pressureMm: 747,
-    hourly: [
-      HourForecast('09:00', WeatherCondition.cloudy, 15),
-    ],
+    hourly: [HourForecast('09:00', WeatherCondition.cloudy, 15)],
   ),
 ];
 
@@ -116,9 +104,8 @@ void main() {
     week = _buildWeekForecast();
   });
 
-  WeatherCubit buildCubit({
-    TemperatureUnit unit = TemperatureUnit.celsius,
-  }) => WeatherCubit(getWeekForecast, unit: unit);
+  WeatherCubit buildCubit({TemperatureUnit unit = TemperatureUnit.celsius}) =>
+      WeatherCubit(getWeekForecast, unit: unit);
 
   group('WeatherCubit', () {
     test('початковий стан: loading, день 0, °C', () {
@@ -133,9 +120,7 @@ void main() {
     });
 
     test('підтримує передану початкову одиницю °F', () {
-      final cubit = buildCubit(
-        unit: TemperatureUnit.fahrenheit,
-      );
+      final cubit = buildCubit(unit: TemperatureUnit.fahrenheit);
       addTearDown(cubit.close);
 
       expect(cubit.state.unit, TemperatureUnit.fahrenheit);
@@ -145,9 +130,7 @@ void main() {
       blocTest<WeatherCubit, WeatherState>(
         'успішно переходить у ready з першим днем (0)',
         setUp: () {
-          when(
-            () => getWeekForecast(),
-          ).thenAnswer((_) async => week);
+          when(() => getWeekForecast()).thenAnswer((_) async => week);
         },
         build: buildCubit,
         act: (cubit) => cubit.load(),
@@ -184,9 +167,7 @@ void main() {
         },
         build: buildCubit,
         act: (cubit) => cubit.load(),
-        expect: () => const [
-          WeatherState(status: ForecastStatus.failed),
-        ],
+        expect: () => const [WeatherState(status: ForecastStatus.failed)],
         verify: (_) {
           verify(() => getWeekForecast()).called(1);
         },
@@ -196,9 +177,7 @@ void main() {
         'повторне завантаження після помилки показує loading, '
         'завантажує дані і скидає день на 0 зі збереженням °F',
         setUp: () {
-          when(
-            () => getWeekForecast(),
-          ).thenAnswer((_) async => week);
+          when(() => getWeekForecast()).thenAnswer((_) async => week);
         },
         build: buildCubit,
         seed: () => const WeatherState(
@@ -227,9 +206,7 @@ void main() {
         'повторне завантаження після вибору останнього дня '
         'скидає selectedDay на 0',
         setUp: () {
-          when(
-            () => getWeekForecast(),
-          ).thenAnswer((_) async => week);
+          when(() => getWeekForecast()).thenAnswer((_) async => week);
         },
         build: buildCubit,
         seed: () => WeatherState(
